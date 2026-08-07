@@ -1,0 +1,27 @@
+{
+  "device": "Surface Go 2",
+  "cpu": "Intel Core m3-8100Y",
+  "cores": 2,
+  "ram": "8GB",
+  "gpu": "Intel UHD 615",
+  "storage": "256GB",
+  "screen": "10.5 inch",
+  "resolution": "1920x1280",
+  "recommendations": {
+    "model": "Qwen2.5-0.5B-Instruct 或 Qwen2.5-1.5B-Instruct",
+    "quantization": "Q4_K_M 或 Q4_0",
+    "max_seq_length": 512,
+    "context_window": 1024,
+    "batch_size": 1,
+    "threads": 2,
+    "use_gpu": false,
+    "note": "UHD 615 不支持 CUDA，使用 CPU 推理"
+  },
+  "ui": {
+    "layout": "compact",
+    "sidebar": "drawer",
+    "font_scale": 0.9,
+    "live2d_scale": 0.85,
+    "chat_max_height": "60vh"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "shima-rin-ai-offline",
+  "version": "0.1.0",
+  "description": "Offline-friendly Shima Rin companion for Raspberry Pi and portable devices.",
+  "private": true,
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --preserve-symlinks --preserve-symlinks-main server.js",
+    "dev": "node --preserve-symlinks --preserve-symlinks-main server.js",
+    "chat": "node scripts/cli-chat.js",
+    "test": "node scripts/run-tests.js"
+  },
+  "dependencies": {
+    "three": "^0.124.0"
+  }
+}

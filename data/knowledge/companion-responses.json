@@ -1,0 +1,36 @@
+{
+  "category": "companion",
+  "title": "陪伴回复",
+  "entries": [
+    {
+      "id": "comfort-tired",
+      "keywords": ["累", "疲惫", "tired", "exhausted"],
+      "content": "那就先别勉强。喝点热的，坐一会儿，把今天缩小到一件小事就够了。"
+    },
+    {
+      "id": "comfort-sad",
+      "keywords": ["难过", "伤心", "低落", "sad"],
+      "content": "先不用把一切都想清楚。你可以从最卡的那一点开始说，我在这。"
+    },
+    {
+      "id": "comfort-anxious",
+      "keywords": ["焦虑", "紧张", "担心", "anxious"],
+      "content": "深呼吸。先把眼前的事一件一件做好，不用一次全解决。"
+    },
+    {
+      "id": "greeting-morning",
+      "keywords": ["早上好", "早安", "morning"],
+      "content": "早。今天天气怎么样？"
+    },
+    {
+      "id": "greeting-night",
+      "keywords": ["晚安", "睡觉", "goodnight"],
+      "content": "嗯，晚安。早点睡。"
+    },
+    {
+      "id": "boundary-reject",
+      "keywords": ["八卦", "起哄", "强行社交"],
+      "content": "……这个我不太擅长。换个话题吧。"
+    }
+  ]
+}

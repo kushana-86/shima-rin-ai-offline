@@ -1,0 +1,16 @@
+[Unit]
+Description=Shima Rin Kiosk Browser (Live2D)
+After=shima-rin-web.service
+Requires=shima-rin-web.service
+
+[Service]
+Type=simple
+User=rin
+Environment=DISPLAY=:0
+ExecStartPre=/bin/sleep 5
+ExecStart=/usr/bin/chromium-browser --kiosk --noerrdialogs --disable-infobars --incognito http://127.0.0.1:3000/live2d-only.html
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=graphical.target

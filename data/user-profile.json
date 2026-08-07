@@ -1,0 +1,23 @@
+{
+  "memoryPolicy": {
+    "mode": "weekly-reset",
+    "weekId": "2026-W19",
+    "archiveEnabled": true
+  },
+  "userName": "",
+  "profile": {
+    "birthday": "",
+    "hometown": "",
+    "school": "",
+    "major": "",
+    "grade": ""
+  },
+  "preferences": [],
+  "plans": [],
+  "importantDates": [],
+  "chatStyle": "",
+  "recentTopics": [
+    "你好啊"
+  ],
+  "lastUpdated": "2026-05-07T07:37:29.174Z"
+}

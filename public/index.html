@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>志摩凛便携 AI 原型</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <button id="menuToggleButton" class="menu-fab" type="button" aria-expanded="false" aria-controls="menuPanel">
+        控制台
+      </button>
+
+      <div id="menuBackdrop" class="menu-backdrop" hidden></div>
+
+      <aside id="menuPanel" class="menu-panel" aria-hidden="true">
+        <div class="menu-panel__header">
+          <div>
+            <p class="menu-kicker">Companion Drawer</p>
+            <h2>设定与控制</h2>
+          </div>
+          <button id="menuCloseButton" class="icon-button" type="button" aria-label="关闭控制面板">
+            ×
+          </button>
+        </div>
+
+        <section class="menu-hero">
+          <div class="menu-hero__art" aria-hidden="true"></div>
+          <div class="menu-hero__copy">
+            <p class="menu-hero__eyebrow">Rin Moodboard</p>
+            <h3>只保留陪伴感</h3>
+            <p>主界面现在只保留对话和 Live2D，其它设置都收进这里。基础档案也只会在这里手动修改。</p>
+          </div>
+        </section>
+
+        <section class="menu-section menu-section--status">
+          <div class="status-stack">
+            <p id="statusText" class="status-pill">待机</p>
+            <p id="sourceBadge" class="status-pill status-pill--soft">本地回复模式</p>
+          </div>
+          <p id="skillBadge" class="panel-note">当前 Skill：未触发</p>
+        </section>
+
+        <section class="menu-section">
+          <div class="section-head">
+            <div>
+              <h3>模型切换</h3>
+              <p>这里可以手动切换可用的 Live2D 或 3D 模型。新加的模型如果不是标准配置，也会先在这里显示状态。</p>
+            </div>
+          </div>
+          <div id="live2dModelList" class="model-grid"></div>
+        </section>
+
+        <section class="menu-section">
+          <div class="section-head">
+            <div>
+              <h3>基础档案</h3>
+              <p>这里用于保存你希望被长期记住的名字和基本信息，聊天里的随口提及不会自动覆盖这里。</p>
+            </div>
+          </div>
+          <form id="profileForm" class="profile-form">
+            <label class="field">
+              <span>名字</span>
+              <input id="profileUserName" type="text" maxlength="30" placeholder="手动填写你想让她记住的称呼" />
+            </label>
+            <label class="field">
+              <span>生日</span>
+              <input id="profileBirthday" type="text" maxlength="30" placeholder="例如 2005年1月1日" />
+            </label>
+            <label class="field">
+              <span>家乡</span>
+              <input id="profileHometown" type="text" maxlength="30" placeholder="例如 重庆" />
+            </label>
+            <label class="field">
+              <span>学校</span>
+              <input id="profileSchool" type="text" maxlength="60" placeholder="例如 北京林业大学" />
+            </label>
+            <label class="field">
+              <span>专业</span>
+              <input id="profileMajor" type="text" maxlength="60" placeholder="例如 信息管理与信息系统" />
+            </label>
+            <label class="field">
+              <span>年级</span>
+              <input id="profileGrade" type="text" maxlength="20" placeholder="例如 大三" />
+            </label>
+            <button id="saveProfileButton" class="secondary-button" type="submit">保存基础档案</button>
+          </form>
+        </section>
+
+        <section class="menu-section">
+          <div class="section-head">
+            <div>
+              <h3>表情</h3>
+              <p>这组表情是我补出来的参数预设，可以直接手动切换，让角色状态更贴近当前对话。</p>
+            </div>
+          </div>
+          <div class="chip-grid chip-grid--expressions">
+            <button type="button" class="panel-chip" data-expression="softSmile">轻笑</button>
+            <button type="button" class="panel-chip" data-expression="happy">开心</button>
+            <button type="button" class="panel-chip" data-expression="shy">害羞</button>
+            <button type="button" class="panel-chip" data-expression="curious">好奇</button>
+            <button type="button" class="panel-chip" data-expression="focus">认真</button>
+            <button type="button" class="panel-chip" data-expression="confident">笃定</button>
+            <button type="button" class="panel-chip" data-expression="surprise">惊讶</button>
+            <button type="button" class="panel-chip" data-expression="angry">生气</button>
+            <button type="button" class="panel-chip" data-expression="sad">难过</button>
+            <button type="button" class="panel-chip" data-expression="sleepy">困倦</button>
+            <button type="button" class="panel-chip" data-expression="calm">安静</button>
+            <button type="button" class="panel-chip" data-expression="tap">互动</button>
+          </div>
+        </section>
+
+        <section class="menu-section">
+          <div class="section-head">
+            <div>
+              <h3>氛围</h3>
+              <p>这里可以切换主舞台氛围，让整体更偏向黄昏、林地或暖冬的感觉。</p>
+            </div>
+          </div>
+          <div class="chip-grid">
+            <button id="btnOutfitCasual" type="button" class="panel-chip">黄昏</button>
+            <button id="btnOutfitCamp" type="button" class="panel-chip">林地</button>
+            <button id="btnOutfitRelax" type="button" class="panel-chip">暖冬</button>
+          </div>
+        </section>
+
+        <section class="menu-section">
+          <div class="section-head">
+            <div>
+              <h3>文字交互</h3>
+              <p>语音模块已关闭，当前版本只保留文字聊天、记忆、闹钟和角色展示。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="menu-section">
+          <div class="section-head">
+            <div>
+              <h3>记忆概览</h3>
+              <p>这里展示自动记住的偏好、计划和日期。基础档案在上面单独保存。</p>
+            </div>
+          </div>
+          <div id="memoryView" class="memory-view"></div>
+          <button id="resetMemoryButton" class="ghost-button danger-button" type="button">清空全部记忆</button>
+        </section>
+      </aside>
+
+      <section class="stage-card">
+        <div class="portrait-stage outfit-casual">
+          <div class="stage-glow" aria-hidden="true"></div>
+          <div id="live2dEffect" class="live2d-effect" aria-hidden="true"></div>
+          <div id="live2dHost" class="live2d-host" aria-hidden="true"></div>
+          <span id="statusDot" class="status-dot idle"></span>
+        </div>
+      </section>
+
+      <section class="dialog-card">
+        <div class="quick-toolbar">
+          <button type="button" class="quick-chip" data-quick-action="comfort" title="心情不好">🫂</button>
+          <button type="button" class="quick-chip" data-quick-action="camping" title="露营">⛺</button>
+          <button type="button" class="quick-chip" data-quick-action="weather" title="天气">🌤</button>
+          <button type="button" class="quick-chip" data-quick-action="diary" title="日记">📔</button>
+          <button type="button" class="quick-chip" data-quick-action="notes" title="记事本">📝</button>
+          <button type="button" class="quick-chip" data-quick-action="time" title="时间">🕐</button>
+        </div>
+        <div id="messageList" class="dialogue-thread" aria-live="polite"></div>
+
+        <div class="composer">
+          <input id="textInput" type="text" placeholder="想说什么，就直接告诉她。" />
+          <button id="sendButton" class="primary-button" type="button">发送</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="/live2d.js" defer></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

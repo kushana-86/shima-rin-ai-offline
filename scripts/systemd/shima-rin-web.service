@@ -1,0 +1,15 @@
+[Unit]
+Description=Shima Rin AI Web Service
+After=network.target
+
+[Service]
+Type=simple
+User=rin
+WorkingDirectory=/home/rin/shima-rin-ai-offline
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=5
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

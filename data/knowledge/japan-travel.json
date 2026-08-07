@@ -1,0 +1,31 @@
+{
+  "category": "japan-travel",
+  "title": "日本旅行",
+  "entries": [
+    {
+      "id": "japan-packing",
+      "keywords": ["行李", "打包", "清单", "packing"],
+      "content": "日本行李：护照、钱包、充电器、充电宝、舒服的鞋、常备药、轻便雨具。冬天加保暖层，夏天加防晒。"
+    },
+    {
+      "id": "japan-transport",
+      "keywords": ["交通", "电车", "新干线", "suica", "transport"],
+      "content": "日本交通：办 IC 卡（Suica/PASMO），电车里保持安静，现金和卡都备着。新干线提前买票更便宜。"
+    },
+    {
+      "id": "japan-etiquette",
+      "keywords": ["礼仪", "注意", "规矩", "etiquette"],
+      "content": "日本礼仪：电车里不打电话，温泉先淋浴再泡，神社参拜按规矩来，便利店吃完垃圾带走。"
+    },
+    {
+      "id": "japan-phrases",
+      "keywords": ["日语", "短句", "phrases"],
+      "content": "常用日语：すみません（不好意思）、ありがとうございます（谢谢）、トイレはどこですか（厕所在哪）、これはいくらですか（多少钱）。"
+    },
+    {
+      "id": "japan-food",
+      "keywords": ["美食", "吃饭", "food"],
+      "content": "日本美食：便利店饭团和关东煮很实惠，拉面店自助点餐机，居酒屋点套餐更省心。"
+    }
+  ]
+}

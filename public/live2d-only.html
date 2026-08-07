@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>志摩凛 Live2D</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100%; height: 100%;
+        overflow: hidden;
+        background: transparent;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #live2dHost {
+        width: 100vw;
+        height: 100vh;
+      }
+      #live2dHost canvas {
+        width: 100% !important;
+        height: 100% !important;
+      }
+      /* 半透明背景，可以叠在终端后面 */
+      body.transparent-bg {
+        background: transparent;
+      }
+      /* 带背景模式 */
+      body.with-bg {
+        background:
+          radial-gradient(circle at top left, rgba(255,255,255,0.75), transparent 28%),
+          radial-gradient(circle at 82% 14%, rgba(201,220,233,0.72), transparent 24%),
+          linear-gradient(180deg, #eef0ef, #c8d6dc);
+      }
+      /* 状态指示器 */
+      #statusBar {
+        position: fixed;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 16px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.85);
+        backdrop-filter: blur(12px);
+        font-family: "Noto Sans SC", sans-serif;
+        font-size: 0.82rem;
+        color: #61717a;
+        box-shadow: 0 4px 20px rgba(27,42,52,0.1);
+        z-index: 10;
+        transition: opacity 300ms ease;
+      }
+      #statusBar.hidden { opacity: 0; pointer-events: none; }
+      .status-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: #aaa;
+      }
+      .status-dot.idle { background: #4caf50; }
+      .status-dot.thinking { background: #ff9800; animation: pulse 1s infinite; }
+      .status-dot.speaking { background: #2196f3; }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+      }
+      /* 气泡消息 */
+      #speechBubble {
+        position: fixed;
+        bottom: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 360px;
+        padding: 12px 18px;
+        border-radius: 18px;
+        background: rgba(255,255,255,0.92);
+        backdrop-filter: blur(12px);
+        font-family: "Noto Sans SC", sans-serif;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: #18252f;
+        box-shadow: 0 8px 32px rgba(27,42,52,0.12);
+        z-index: 10;
+        opacity: 0;
+        transition: opacity 300ms ease, transform 300ms ease;
+        pointer-events: none;
+      }
+      #speechBubble.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      #speechBubble.hidden {
+        opacity: 0;
+        transform: translateX(-50%) translateY(10px);
+      }
+    </style>
+  </head>
+  <body class="with-bg">
+    <div id="live2dHost"></div>
+    <div id="speechBubble"></div>
+    <div id="statusBar">
+      <span id="statusDot" class="status-dot idle"></span>
+      <span id="statusText">待机</span>
+    </div>
+
+    <script src="/live2d.js" defer></script>
+    <script>
+      // Live2D-only 模式：只显示角色，通过 SSE 接收消息
+      const bubble = document.getElementById("speechBubble");
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      let bubbleTimer = null;
+
+      function showBubble(text, duration) {
+        if (bubbleTimer) clearTimeout(bubbleTimer);
+        bubble.textContent = text;
+        bubble.className = "visible";
+        const ms = duration || Math.max(3000, text.length * 200);
+        bubbleTimer = setTimeout(() => {
+          bubble.className = "hidden";
+        }, ms);
+      }
+
+      function setStatus(key, label) {
+        statusDot.className = `status-dot ${key}`;
+        statusText.textContent = label;
+      }
+
+      function analyzeEmotion(text) {
+        if (!text) return null;
+        if (/(喜欢|开心|高兴|太好了)/i.test(text)) return "happy";
+        if (/(生气|讨厌|不爽)/i.test(text)) return "angry";
+        if (/(难过|伤心|疲惫|累)/i.test(text)) return "sad";
+        if (/(惊讶|真的假的)/i.test(text)) return "surprise";
+        if (/(陪我|安静|治愈)/i.test(text)) return "calm";
+        if (/(为什么|怎么|好奇)/i.test(text)) return "curious";
+        return null;
+      }
+
+      // SSE 连接：接收聊天事件
+      function setupSSE() {
+        if (!("EventSource" in window)) return;
+        const source = new EventSource("/api/events");
+
+        source.addEventListener("chat-reply", (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.reply) {
+              showBubble(data.reply);
+              const emotion = analyzeEmotion(data.reply);
+              if (emotion) window.live2dController?.setExpression?.(emotion);
+              window.live2dController?.reactToReply?.(data.reply);
+              setStatus("speaking", "回复中");
+              setTimeout(() => setStatus("idle", "待机"), 3000);
+            }
+          } catch {}
+        });
+
+        source.addEventListener("chat-thinking", () => {
+          setStatus("thinking", "思考中");
+          window.live2dController?.setExpression?.("curious");
+        });
+
+        source.addEventListener("alarm", (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            showBubble(`提醒：${data.label || "闹钟"}，时间到了。`, 5000);
+            window.live2dController?.setExpression?.("surprise");
+            window.live2dController?.playRandomMotion?.();
+          } catch {}
+        });
+
+        source.addEventListener("hello", () => {});
+        source.onerror = () => {};
+      }
+
+      // 启动
+      window.addEventListener("load", () => {
+        setupSSE();
+        // 初始问候
+        setTimeout(() => {
+          showBubble("嗯。我在。", 2000);
+          window.live2dController?.setExpression?.("softSmile");
+        }, 1500);
+      });
+
+      // 键盘快捷键
+      document.addEventListener("keydown", (e) => {
+        // B 切换背景
+        if (e.key === "b" || e.key === "B") {
+          document.body.classList.toggle("with-bg");
+          document.body.classList.toggle("transparent-bg");
+        }
+        // H 隐藏/显示状态栏
+        if (e.key === "h" || e.key === "H") {
+          document.getElementById("statusBar").classList.toggle("hidden");
+        }
+      });
+    </script>
+  </body>
+</html>
